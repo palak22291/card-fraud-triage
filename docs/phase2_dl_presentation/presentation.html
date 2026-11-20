@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Card Fraud Triage · Phase 2</title>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script>window.Chart || document.write('<script src="vendor/chart.umd.js"><\/script>');</script>
 <style>
 :root {
   --navy: #0a192f;
@@ -132,28 +133,156 @@ p.body { font-size: 15px; color: var(--text); line-height: 1.65; }
 .cw { position: relative; width: 100%; flex: 1; min-height: 200px; }
 @media(max-width: 1300px) { .slide { width: 98vw; } }
 
-.phase2 .sb { padding: 34px 48px; min-width: 0; }
-.phase2 .tbl { font-size: 18px; }
-.phase2 .tbl th { font-size: 13px; }
-.phase2 .tbl td { padding: 9px 14px; }
-.phase2 p.body { font-size: 18px; line-height: 1.45; }
-.phase2 .sec { font-size: 14px; }
-.phase2 .note { font-size: 17px; }
-.phase2 .fstep { justify-content: center; min-height: 124px; }
-.phase2 .fstep .ft { font-size: 30px; }
-.phase2 .fstep .fs { font-size: 14px; }
-.phase2 .analysis { width: 100%; max-height: 465px; object-fit: contain; }
-.phase2 .cw { flex: 0 0 auto; width: min(100%, 900px); height: 355px; min-height: 0; align-self: center; }
-.phase2 .split { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; }
-.phase2 .split section { display: flex; flex-direction: column; gap: 13px; }
+/* ===================================================================
+   PHASE 2 (slides 13-20) — redesigned.
+   Same navy/blue/white theme tokens as Phase 1. Extra tokens below are
+   used ONLY to encode model identity consistently across slides 16-20.
+   =================================================================== */
+:root {
+  --gmm: #1b4f8c;      /* GMM — same blue as the notebook figures      */
+  --ae: #a04b00;       /* Autoencoder — same burnt orange as figures   */
+  --hyb: #06745d;      /* Selected hybrid — same teal as figures       */
+  --slate-bar: #94a3b8;
+}
+.phase2 { height: 720px; min-height: 0; }
+.phase2 .sb { padding: 22px 48px 18px; gap: 14px; min-width: 0; min-height: 0; overflow: hidden; }
+.phase2 .sh .ssub { font-size: 15px; }
+.phase2 .sec { font-size: 13px; }
+.phase2 p.body { font-size: 17px; line-height: 1.45; }
+.phase2 .cap { font-size: 14px; line-height: 1.45; color: var(--muted); }
+.phase2 .note { font-size: 15.5px; line-height: 1.5; padding: 11px 16px; }
+.phase2 .note strong { font-size: 12px; margin-bottom: 3px; }
+
+/* grid + panels */
+.p2g { display: grid; gap: 20px; min-height: 0; min-width: 0; }
+.panel {
+  background: #fff; border: 1px solid var(--border); border-radius: 10px;
+  padding: 14px 18px 14px; display: flex; flex-direction: column; gap: 8px;
+  min-width: 0; min-height: 0;
+}
+.panel.tint { background: var(--light); }
+.panel h3 { font-size: 17px; font-weight: 800; color: var(--navy); line-height: 1.25; letter-spacing: -0.005em; }
+.panel h3 small { display: block; font-size: 13.5px; font-weight: 600; color: var(--muted); margin-top: 2px; letter-spacing: 0; }
+.cv { position: relative; width: 100%; }
+.cv canvas { position: absolute; inset: 0; }
+
+/* legends */
+.lg { display: flex; gap: 20px; flex-wrap: wrap; font-size: 14.5px; font-weight: 700; color: var(--muted); }
+.lg i { display: inline-block; width: 13px; height: 13px; border-radius: 3px; margin-right: 7px; vertical-align: -1px; }
+.c-gmm { background: var(--gmm); } .c-ae { background: var(--ae); } .c-hyb { background: var(--hyb); }
+.c-prec { background: var(--gold); } .c-rec { background: var(--green); }
+.c-sel { background: var(--accent); } .c-alt { background: var(--slate-bar); }
+.c-fraud { background: var(--red); } .c-legit { background: var(--slate-bar); }
+
+/* slide 13 */
+.arch-svg { width: 100%; height: auto; display: block; }
+.formula {
+  font-family: "Cambria Math", Cambria, "Times New Roman", serif; font-size: 27px; color: var(--navy);
+  background: var(--light); border: 1px solid var(--border); border-radius: 8px; padding: 12px 14px;
+  text-align: center; white-space: nowrap;
+}
+.formula .frac { display: inline-block; vertical-align: middle; text-align: center; font-size: 23px; line-height: 1.1; margin: 0 4px; }
+.formula .frac span { display: block; padding: 0 3px; }
+.formula .frac span:first-child { border-bottom: 1.5px solid var(--navy); }
+.formula .sigma { font-size: 34px; vertical-align: middle; position: relative; display: inline-block; width: 0; }
+.formula sub, .formula sup { font-size: 0.62em; }
+.dd { display: flex; align-items: center; gap: 12px; }
+.dd .dn { flex: 1; background: var(--light); border: 1px solid var(--border); border-radius: 8px; padding: 9px 10px; text-align: center; }
+.dd .dn b { display: block; font-size: 28px; color: var(--navy); font-weight: 800; line-height: 1.15; }
+.dd .dn span { font-size: 13px; color: var(--muted); font-weight: 600; }
+.dd .dn.hi { background: #eff6ff; border-color: var(--accent); }
+.dd .da { text-align: center; color: var(--accent); font-weight: 800; font-size: 24px; line-height: 1.1; }
+.dd .da em { display: block; font-style: normal; font-size: 12.5px; color: var(--red); font-weight: 800; white-space: nowrap; }
+.abl { display: grid; grid-template-columns: 1fr auto; gap: 7px 14px; align-items: baseline; font-size: 16px; }
+.abl span { color: var(--muted); font-weight: 600; }
+.abl b { color: var(--navy); font-variant-numeric: tabular-nums; font-weight: 800; }
+.abl b.dn-bad { color: var(--red); }
+.abl b em { font-style: normal; color: var(--slate-bar); padding: 0 4px; }
+
+/* slide 15 */
+.ratio {
+  background: #fef2f2; border: 1px solid #fecaca; border-left: 5px solid var(--red);
+  border-radius: 8px; padding: 12px 16px; display: grid; grid-template-columns: auto 1fr; gap: 0 14px; align-items: center;
+}
+.ratio .rf { font-size: 20px; font-weight: 800; color: var(--navy); grid-row: span 2; }
+.ratio b { font-size: 32px; font-weight: 800; color: var(--red); line-height: 1.1; font-variant-numeric: tabular-nums; }
+.ratio .rs { font-size: 13.5px; color: var(--muted); font-weight: 600; }
+
+/* slide 16 */
+.geo { display: flex; flex-direction: column; gap: 5px; }
+.geo + .geo { margin-top: 8px; }
+.geo .gh { display: flex; justify-content: space-between; align-items: baseline; font-size: 16px; font-weight: 800; color: var(--navy); }
+.geo .gh em { font-style: normal; font-size: 13px; color: var(--muted); font-weight: 700; }
+.geo .gb { display: grid; grid-template-columns: 152px 1fr 70px; align-items: center; gap: 10px; }
+.geo .gl { font-size: 13.5px; color: var(--muted); font-weight: 700; }
+.geo .gt { height: 20px; background: #eef2f7; border-radius: 5px; overflow: hidden; }
+.geo .gt i { display: block; height: 100%; border-radius: 5px; }
+.geo .gb b { font-size: 16px; font-weight: 800; color: var(--navy); text-align: right; font-variant-numeric: tabular-nums; }
+.kappa {
+  background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 8px; padding: 8px 14px; text-align: center; min-width: 150px;
+}
+.kappa b { display: block; font-size: 27px; color: var(--blue); font-weight: 800; line-height: 1.15; font-variant-numeric: tabular-nums; }
+.kappa span { font-size: 12.5px; color: var(--muted); font-weight: 700; line-height: 1.3; display: block; }
+
+/* slide 17 */
+.chip {
+  font-size: 15px; background: var(--light); border: 1px solid var(--border); border-radius: 8px; padding: 8px 12px; color: var(--navy);
+  font-family: "Cambria Math", Cambria, "Times New Roman", serif;
+}
+.mgrp { display: flex; flex-direction: column; gap: 7px; }
+.mgrp .mh { font-size: 14px; font-weight: 800; color: var(--blue); text-transform: uppercase; letter-spacing: 0.08em; }
+.mb { display: grid; grid-template-columns: 62px 1fr 66px; align-items: center; gap: 10px; }
+.mb .mn { font-size: 15px; font-weight: 800; }
+.mb .mt { height: 22px; background: #eef2f7; border-radius: 5px; overflow: hidden; }
+.mb .mt i { display: block; height: 100%; border-radius: 5px; }
+.mb b { font-size: 16px; font-weight: 800; color: var(--navy); text-align: right; font-variant-numeric: tabular-nums; }
+.mb.win b { color: var(--green); }
+
+/* slide 18 */
+.curves { width: 100%; max-width: 1120px; height: auto; display: block; margin: 0 auto; border: 1px solid var(--border); border-radius: 8px; }
+.phase2 .s18 { padding-top: 14px; gap: 10px; }
+.facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.fact { background: var(--light); border: 1px solid var(--border); border-radius: 8px; padding: 8px 14px; font-size: 14.5px; line-height: 1.4; color: var(--text); }
+.fact b { color: var(--navy); }
+
+/* slide 19 */
+.bud { background: var(--light); border: 1px solid var(--border); border-radius: 10px; padding: 10px 14px; }
+.bud h4 { font-size: 13px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; color: var(--blue); margin-bottom: 5px; }
+.bud div { font-size: 14.5px; line-height: 1.55; color: var(--text); font-variant-numeric: tabular-nums; }
+.bud i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 7px; }
+.bud b { color: var(--navy); }
+.hero { display: flex; align-items: center; gap: 22px; background: #eff6ff; border-left: 4px solid var(--accent); border-radius: 0 8px 8px 0; padding: 10px 18px; }
+.hero .hn { display: flex; align-items: baseline; gap: 8px; }
+.hero .hn b { font-size: 40px; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
+.hero .hn span { font-size: 14px; font-weight: 700; color: var(--muted); }
+.hero .vs { font-size: 15px; font-weight: 800; color: var(--muted); }
+.hero p { font-size: 16px; line-height: 1.4; color: var(--blue); font-weight: 600; flex: 1; }
+
+/* slide 20 */
+.euler-svg { width: 100%; height: auto; display: block; }
+.fix { background: var(--navy); color: #fff; border-radius: 10px; padding: 11px 20px; font-size: 16px; line-height: 1.45; }
+.fix b { color: #93c5fd; letter-spacing: 0.06em; text-transform: uppercase; font-size: 12.5px; margin-right: 10px; }
+
 @page { size: 13.333333in 7.5in; margin: 0; }
 @media print {
   * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   body, #deck { display: block; margin: 0; padding: 0; background: white; }
   #nav { display: none; }
-  .slide { width: 1280px; height: 720px; min-height: 0; box-shadow: none; border-radius: 0; break-after: page; }
+  .slide { width: 1280px; height: 720px; min-height: 0; box-shadow: none; border-radius: 0; break-after: page; break-inside: avoid; }
   .slide:last-child { break-after: auto; }
 }
+
+/* refinements after visual QA */
+.formula .sum { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; margin: 0 5px; line-height: 1; }
+.formula .sum .lim { font-size: 15px; }
+.formula .sum .sig { font-size: 34px; line-height: 1.05; }
+.geo .gt { height: 24px; }
+.geo + .geo { margin-top: 14px; }
+.geo { gap: 7px; }
+.mb .mt { height: 26px; }
+.mgrp { gap: 10px; }
+.phase2 .s18 { padding-top: 12px; gap: 10px; }
+.curves { max-width: 1090px; }
 </style>
 </head>
 <body>
@@ -162,126 +291,302 @@ p.body { font-size: 15px; color: var(--text); line-height: 1.65; }
   <div class="nctrl"><button onclick="go(-1)">Previous</button><span id="slide-ctr">1 / 8</span><button onclick="go(1)">Next</button></div>
 </nav>
 <main id="deck">
+
+<!-- =============================== 13 =============================== -->
 <article class="slide phase2" id="s13">
-  <header class="sh"><span class="sn">13</span><h2>Phase 2 autoencoder architecture</h2></header>
+  <header class="sh"><span class="sn">13</span><h2>Phase 2 autoencoder architecture</h2><span class="ssub">Trained on legitimate transactions only</span></header>
   <div class="sb">
-  <div class="sec">Layer widths</div>
-  <div class="flow"><div class="fstep"><span class="ft">29</span><span class="fs">Input features</span></div><span class="farr" aria-hidden="true">→</span><div class="fstep"><span class="ft">22</span><span class="fs">Encoder</span></div><span class="farr" aria-hidden="true">→</span><div class="fstep"><span class="ft">14</span><span class="fs">Encoder</span></div><span class="farr" aria-hidden="true">→</span><div class="fstep hi"><span class="ft">12</span><span class="fs">Bottleneck</span></div><span class="farr" aria-hidden="true">→</span><div class="fstep"><span class="ft">14</span><span class="fs">Decoder</span></div><span class="farr" aria-hidden="true">→</span><div class="fstep"><span class="ft">22</span><span class="fs">Decoder</span></div><span class="farr" aria-hidden="true">→</span><div class="fstep"><span class="ft">29</span><span class="fs">Reconstruction</span></div></div>
-  <div class="split">
-    <section><h3>Training data</h3><p class="body">Deduplicate legitimate training rows before fitting the AE scaler. Removing 5,245 repeated feature vectors leaves 165,279 rows.</p></section>
-    <section><h3>Anomaly score</h3><p class="body">Average the squared difference between input and reconstruction across the 29 standardized features.</p></section>
+    <div class="arch"><svg class="arch-svg" viewBox="0 0 1184 268" role="img" aria-label="Autoencoder architecture: 29 to 22 to 14 to 12 to 14 to 22 to 29 units">
+<polygon points="119.0,39.0 211.7,58.6 211.7,181.4 119.0,201.0" fill="#dbeafe" opacity="0.75"/>
+<polygon points="289.7,58.6 382.3,80.9 382.3,159.1 289.7,181.4" fill="#dbeafe" opacity="0.75"/>
+<polygon points="460.3,80.9 553.0,86.5 553.0,153.5 460.3,159.1" fill="#bfdbfe" opacity="0.75"/>
+<polygon points="631.0,86.5 723.7,80.9 723.7,159.1 631.0,153.5" fill="#bfdbfe" opacity="0.75"/>
+<polygon points="801.7,80.9 894.3,58.6 894.3,181.4 801.7,159.1" fill="#dbeafe" opacity="0.75"/>
+<polygon points="972.3,58.6 1065.0,39.0 1065.0,201.0 972.3,181.4" fill="#dbeafe" opacity="0.75"/>
+<rect x="41.0" y="39.0" width="78" height="162.0" rx="9" fill="#e2e8f0" stroke="#0a192f" stroke-width="1.6"/>
+<text x="80.0" y="129.0" text-anchor="middle" font-size="28" font-weight="800" fill="#0a192f">29</text>
+<text x="80.0" y="225.0" text-anchor="middle" font-size="15" font-weight="700" fill="#0f172a">Input</text>
+<rect x="211.7" y="58.6" width="78" height="122.9" rx="9" fill="#bfdbfe" stroke="#1e3a8a" stroke-width="1.6"/>
+<text x="250.7" y="129.0" text-anchor="middle" font-size="28" font-weight="800" fill="#0a192f">22</text>
+<text x="250.7" y="205.4" text-anchor="middle" font-size="15" font-weight="700" fill="#0f172a">Dense 22</text>
+<rect x="382.3" y="80.9" width="78" height="78.2" rx="9" fill="#bfdbfe" stroke="#1e3a8a" stroke-width="1.6"/>
+<text x="421.3" y="129.0" text-anchor="middle" font-size="28" font-weight="800" fill="#0a192f">14</text>
+<text x="421.3" y="183.1" text-anchor="middle" font-size="15" font-weight="700" fill="#0f172a">Dense 14</text>
+<rect x="553.0" y="86.5" width="78" height="67.0" rx="9" fill="#2563eb" stroke="#1e3a8a" stroke-width="3"/>
+<text x="592.0" y="129.0" text-anchor="middle" font-size="28" font-weight="800" fill="#ffffff">12</text>
+<text x="592.0" y="177.5" text-anchor="middle" font-size="15" font-weight="700" fill="#0f172a">Latent z</text>
+<rect x="723.7" y="80.9" width="78" height="78.2" rx="9" fill="#bfdbfe" stroke="#1e3a8a" stroke-width="1.6"/>
+<text x="762.7" y="129.0" text-anchor="middle" font-size="28" font-weight="800" fill="#0a192f">14</text>
+<text x="762.7" y="183.1" text-anchor="middle" font-size="15" font-weight="700" fill="#0f172a">Dense 14</text>
+<rect x="894.3" y="58.6" width="78" height="122.9" rx="9" fill="#bfdbfe" stroke="#1e3a8a" stroke-width="1.6"/>
+<text x="933.3" y="129.0" text-anchor="middle" font-size="28" font-weight="800" fill="#0a192f">22</text>
+<text x="933.3" y="205.4" text-anchor="middle" font-size="15" font-weight="700" fill="#0f172a">Dense 22</text>
+<rect x="1065.0" y="39.0" width="78" height="162.0" rx="9" fill="#e2e8f0" stroke="#0a192f" stroke-width="1.6"/>
+<text x="1104.0" y="129.0" text-anchor="middle" font-size="28" font-weight="800" fill="#0a192f">29</text>
+<text x="1104.0" y="225.0" text-anchor="middle" font-size="15" font-weight="700" fill="#0f172a">Output x̂</text>
+<text x="80.0" y="244.0" text-anchor="middle" font-size="13" fill="#475569">V1–V28 + Amount</text>
+<text x="80.0" y="260.0" text-anchor="middle" font-size="13" fill="#475569">(standardized)</text>
+<text x="1104.0" y="244.0" text-anchor="middle" font-size="13" fill="#475569">29 reconstructed</text>
+<text x="1104.0" y="260.0" text-anchor="middle" font-size="13" fill="#475569">values</text>
+<text x="592.0" y="196.5" text-anchor="middle" font-size="13" font-weight="700" fill="#1e3a8a">12D bottleneck</text>
+<line x1="41.0" y1="24" x2="539.0" y2="24" stroke="#94a3b8" stroke-width="2"/>
+<line x1="41.0" y1="24" x2="41.0" y2="31" stroke="#94a3b8" stroke-width="2"/>
+<line x1="539.0" y1="24" x2="539.0" y2="31" stroke="#94a3b8" stroke-width="2"/>
+<text x="290.0" y="17" text-anchor="middle" font-size="14" font-weight="800" letter-spacing="1.5" fill="#1e3a8a">ENCODER</text>
+<line x1="645.0" y1="24" x2="1143.0" y2="24" stroke="#94a3b8" stroke-width="2"/>
+<line x1="645.0" y1="24" x2="645.0" y2="31" stroke="#94a3b8" stroke-width="2"/>
+<line x1="1143.0" y1="24" x2="1143.0" y2="31" stroke="#94a3b8" stroke-width="2"/>
+<text x="894.0" y="17" text-anchor="middle" font-size="14" font-weight="800" letter-spacing="1.5" fill="#1e3a8a">DECODER</text>
+</svg></div>
+    <p class="cap">Hidden layers: Linear → BatchNorm → LeakyReLU, dropout 0.10 &nbsp;·&nbsp; MSE loss, AdamW, early stopping (patience 6) on legitimate-validation MSE</p>
+    <div class="p2g" style="grid-template-columns: 1fr 1.4fr;">
+      <div class="panel">
+        <h3>Anomaly score <small>Mean squared reconstruction error</small></h3>
+        <div class="formula" role="img" aria-label="s sub AE of x equals one over 29 times the sum from j equals 1 to 29 of x sub j minus x-hat sub j, squared">
+          <i>s</i><sub>AE</sub>(<i>x</i>) =
+          <span class="frac"><span>1</span><span>29</span></span>
+          <span class="sum"><span class="lim">29</span><span class="sig">&#8721;</span><span class="lim"><i>j</i>=1</span></span>(<i>x<sub>j</sub></i> − <i>x̂<sub>j</sub></i>)<sup>2</sup>
+        </div>
+        <p class="cap">Trained only on legitimate rows, the AE learns to reconstruct normal patterns. The score is the average squared difference over the 29 <b>standardized</b> features; rows it reconstructs poorly score high and are ranked earlier.</p>
+      </div>
+      <div class="panel">
+        <h3>Duplicate cleanup <small>Deduplicated the legitimate training set and retrained the AE</small></h3>
+        <div class="dd">
+          <div class="dn"><b>170,524</b><span>legitimate training rows</span></div>
+          <div class="da">→<em>−5,245 exact duplicates</em></div>
+          <div class="dn hi"><b>165,279</b><span>rows after cleanup</span></div>
+        </div>
+        <div class="abl">
+          <span>Ablation at latent dim 8 · legitimate validation MSE</span><b>0.5953 <em>→</em> 0.5929</b>
+          <span>Ablation at latent dim 8 · validation AP</span><b class="dn-bad">0.0745 <em>→</em> 0.0683</b>
+        </div>
+        <div class="note amber" style="padding:7px 14px;font-size:14.5px"><strong style="display:inline;margin:0 8px 0 0">Reading</strong>Reconstruction improved slightly, but fraud ranking did <b>not</b>.</div>
+      </div>
+    </div>
   </div>
-  <div class="note blue">The 8D duplicate ablation reduced legitimate validation MSE from <b>0.5953 to 0.5929</b>.</div>
-</div>
   <footer class="sf"><span>Card Fraud Triage · Team T110</span><span>Notebook 1 · Duplicate ablation and training</span></footer>
 </article>
 
+<!-- =============================== 14 =============================== -->
 <article class="slide phase2" id="s14">
-  <header class="sh"><span class="sn">14</span><h2>Bottleneck width and validation performance</h2></header>
+  <header class="sh"><span class="sn">14</span><h2>Bottleneck selection by validation AP</h2><span class="ssub">Standard AE sweep and denoising check</span></header>
   <div class="sb">
-  <div class="cw"><canvas id="bottleneck" role="img" aria-label="Validation MSE and average precision across bottleneck dimensions"></canvas></div>
-  <p class="body">The 12D standard model led on validation average precision (0.1222) and had the lowest legitimate validation MSE (0.4860). The 16D model had lower training MSE.</p>
-  <p class="body">Adding Gaussian noise with standard deviation 0.05 lowered validation AP at both tested widths, 8D and 12D.</p>
-</div>
+    <div class="p2g" style="grid-template-columns: 1fr 1fr 1fr; gap: 18px;">
+      <div class="panel">
+        <h3>Legitimate validation MSE <small>Lower is better · standard AE</small></h3>
+        <div class="lg"><span><i class="c-sel"></i>Selected 12D</span><span><i class="c-alt"></i>Other widths</span></div>
+        <div class="cv" style="height:312px"><canvas id="c-mse" role="img" aria-label="Legitimate validation MSE by latent dimension: 4 is 0.7418, 8 is 0.5929, 12 is 0.4860, 16 is 0.5121"></canvas></div>
+      </div>
+      <div class="panel">
+        <h3>Validation average precision <small>Higher is better · standard AE</small></h3>
+        <div class="lg"><span><i class="c-sel"></i>Selected 12D</span><span><i class="c-alt"></i>Other widths</span></div>
+        <div class="cv" style="height:312px"><canvas id="c-ap" role="img" aria-label="Validation average precision by latent dimension: 4 is 0.0478, 8 is 0.0683, 12 is 0.1222, 16 is 0.0785"></canvas></div>
+      </div>
+      <div class="panel">
+        <h3>Denoising check, noise σ = 0.05 <small>Validation AP · lower with noise at both widths</small></h3>
+        <div class="lg"><span><i class="c-sel"></i>Standard AE</span><span><i class="c-alt"></i>Denoising AE</span></div>
+        <div class="cv" style="height:312px"><canvas id="c-dae" role="img" aria-label="Validation AP, standard versus denoising: 8D 0.0683 vs 0.0616, 12D 0.1222 vs 0.0846"></canvas></div>
+      </div>
+    </div>
+    <div class="p2g" style="grid-template-columns: 1.25fr 1fr;">
+      <div class="note blue"><strong>Selected: 12D standard autoencoder</strong>Highest validation AP (0.1222) and lowest legitimate validation MSE (0.4860). The 16D model fits the training rows slightly better (train MSE 0.2884 vs 0.2967) but does worse on validation.</div>
+      <div class="note amber"><strong>Selection criterion</strong>Validation AP, not training MSE. The AE is trained on legitimate rows only; validation fraud labels are used to choose the configuration.</div>
+    </div>
+  </div>
   <footer class="sf"><span>Card Fraud Triage · Team T110</span><span>Notebook 1 · Bottleneck and denoising sweep</span></footer>
 </article>
 
+<!-- =============================== 15 =============================== -->
 <article class="slide phase2" id="s15">
-  <header class="sh"><span class="sn">15</span><h2>V14 and V17 reconstruction error</h2></header>
+  <header class="sh"><span class="sn">15</span><h2>Feature-level reconstruction error</h2><span class="ssub">Held-out test · fraud vs legitimate rows</span></header>
   <div class="sb">
-  <div class="cw"><canvas id="attribution" role="img" aria-label="Mean squared reconstruction errors for test frauds and legitimate rows"></canvas></div>
-  <p class="body">Mean squared error on test frauds was <b>123.28×</b> the legitimate error on V14 and <b>137.34×</b> on V17. V12 followed those features in mean squared fraud error.</p>
-  <p class="body">The attributions identify which PCA coordinates contribute to the reconstruction score.</p>
-</div>
+    <div class="p2g" style="grid-template-columns: 1.7fr 1fr; flex:1;">
+      <div class="panel">
+        <h3>Mean squared reconstruction error by feature <small>Top 3 of 29 features by mean fraud error · 12D standard AE</small></h3>
+        <div class="lg"><span><i class="c-fraud"></i>Test fraud (75 rows)</span><span><i class="c-legit"></i>Test legitimate (56,887 rows)</span></div>
+        <div class="cv" style="height:352px"><canvas id="c-feat" role="img" aria-label="Mean squared reconstruction error. V14: fraud 39.00, legitimate 0.3164. V17: fraud 34.25, legitimate 0.2494. V12: fraud 16.52, legitimate 0.2763."></canvas></div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:12px;justify-content:center">
+        <div class="sec">Fraud ÷ legitimate error</div>
+        <div class="ratio"><span class="rf">V14</span><b>123.28×</b><span class="rs">mean squared error ratio</span></div>
+        <div class="ratio"><span class="rf">V17</span><b>137.34×</b><span class="rs">mean squared error ratio</span></div>
+        <div class="ratio"><span class="rf">V12</span><b>59.79×</b><span class="rs">mean squared error ratio</span></div>
+      </div>
+    </div>
+    <div class="note amber"><strong>How to read this</strong>Feature-wise contributions to reconstruction error on held-out test data, in squared standardized units. V1–V28 are anonymized PCA coordinates, so these are not raw feature values, and they localize where reconstruction fails; they are <b>not causal explanations</b> of fraud.</div>
+  </div>
   <footer class="sf"><span>Card Fraud Triage · Team T110</span><span>Notebook 1 · Held-out feature attribution</span></footer>
 </article>
 
+<!-- =============================== 16 =============================== -->
 <article class="slide phase2" id="s16">
-  <header class="sh"><span class="sn">16</span><h2>Latent-space geometry and pseudo-labels</h2></header>
+  <header class="sh"><span class="sn">16</span><h2>Latent geometry and pseudo-label audit</h2><span class="ssub">Notebook 2 · two separate analyses</span></header>
   <div class="sb">
-  <div class="sec">Intrinsic geometry on 10,000 unlabeled test rows</div>
-  <table class="tbl"><thead><tr><th>Representation / assignments</th><th>Silhouette ↑</th><th>Davies–Bouldin ↓</th><th>Calinski–Harabasz ↑</th></tr></thead><tbody>
-<tr><td>29D features / GMM</td><td>0.0364</td><td>4.4603</td><td>168.82</td></tr>
-<tr><td>12D latent space / k-means</td><td>0.1836</td><td>1.5472</td><td>1048.19</td></tr></tbody></table>
-  <p class="body">The AE bottleneck yielded more compact, separated clusters in this comparison. The assignment method also changed.</p>
-  <div class="sec">Test audit of train-quantile pseudo-labels</div>
-  <table class="tbl"><thead><tr><th>99.9% training-quantile rule</th><th>Test alerts</th><th>Test frauds caught</th><th>Precision</th><th>Recall</th></tr></thead><tbody>
-<tr><td>GMM</td><td>120</td><td>57</td><td>47.50%</td><td>76.00%</td></tr>
-<tr><td>AE</td><td>88</td><td>34</td><td>38.64%</td><td>45.33%</td></tr>
-<tr><td>Both</td><td>72</td><td>34</td><td>47.22%</td><td>45.33%</td></tr></tbody></table>
-  <p class="body">At the 99.9th percentile, Cohen’s κ was 0.6918 across model flags.</p>
-</div>
+    <div class="p2g" style="grid-template-columns: 1fr 1fr; flex:1;">
+      <div class="panel">
+        <h3>A · Intrinsic cluster geometry <small>10,000 unlabeled test rows · no fraud labels used</small></h3>
+        <div class="lg" style="gap:16px"><span><i class="c-gmm"></i>29D features · GMM</span><span><i class="c-ae"></i>12D latent space · k-means</span></div>
+        <div class="geo">
+          <div class="gh"><span>Silhouette</span><em>↑ higher is better</em></div>
+          <div class="gb"><span class="gl">29D · GMM</span><span class="gt"><i class="c-gmm" style="width:19.83%"></i></span><b>0.0364</b></div>
+          <div class="gb"><span class="gl">12D · k-means</span><span class="gt"><i class="c-ae" style="width:100%"></i></span><b>0.1836</b></div>
+        </div>
+        <div class="geo">
+          <div class="gh"><span>Davies–Bouldin</span><em>↓ lower is better</em></div>
+          <div class="gb"><span class="gl">29D · GMM</span><span class="gt"><i class="c-gmm" style="width:100%"></i></span><b>4.4603</b></div>
+          <div class="gb"><span class="gl">12D · k-means</span><span class="gt"><i class="c-ae" style="width:34.69%"></i></span><b>1.5472</b></div>
+        </div>
+        <div class="geo">
+          <div class="gh"><span>Calinski–Harabasz</span><em>↑ higher is better</em></div>
+          <div class="gb"><span class="gl">29D · GMM</span><span class="gt"><i class="c-gmm" style="width:16.11%"></i></span><b>168.82</b></div>
+          <div class="gb"><span class="gl">12D · k-means</span><span class="gt"><i class="c-ae" style="width:100%"></i></span><b>1048.19</b></div>
+        </div>
+        <div class="note amber" style="margin-top:auto"><strong>Not a controlled comparison</strong>Both the representation (29D → 12D latent) and the assignment method (GMM → k-means) changed, so the gain cannot be attributed to the AE alone. Bars are scaled within each metric.</div>
+      </div>
+      <div class="panel">
+        <h3>B · Pseudo-label audit on the test set <small>Flags from a 99.9th-percentile training-quantile rule</small></h3>
+        <div class="lg"><span><i class="c-prec"></i>Precision</span><span><i class="c-rec"></i>Recall</span></div>
+        <div class="cv" style="height:250px"><canvas id="c-pseudo" role="img" aria-label="Pseudo-label audit. GMM precision 47.50 percent, recall 76.00 percent. AE precision 38.64 percent, recall 45.33 percent. Both flagged precision 47.22 percent, recall 45.33 percent."></canvas></div>
+        <div style="display:grid;grid-template-columns:1fr auto;gap:14px;align-items:stretch">
+          <p class="cap" style="font-size:13.5px"><b>Rule:</b> flag a test row if its score exceeds the 99.9th percentile of that model’s <i>training</i> scores. Pseudo-labels are model flags, <b>not ground truth</b>; fraud labels only audit them afterwards. Different protocol from the validation-FPR budgets on slide 19.</p>
+          <div class="kappa"><b>κ = 0.6918</b><span>Cohen’s κ between<br>GMM and AE flags</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
   <footer class="sf"><span>Card Fraud Triage · Team T110</span><span>Notebook 2 · Intrinsic evaluation and post-hoc audit</span></footer>
 </article>
 
+<!-- =============================== 17 =============================== -->
 <article class="slide phase2" id="s17">
-  <header class="sh"><span class="sn">17</span><h2>Validation selects the GMM endpoint</h2></header>
+  <header class="sh"><span class="sn">17</span><h2>Validation selects the GMM endpoint</h2><span class="ssub">Notebook 3 · blend weight sweep</span></header>
   <div class="sb">
-  <div class="split">
-    <section><div class="sec">Validation weight sweep</div><table class="tbl"><thead><tr><th>GMM weight α</th><th>Validation AP</th><th>Validation ROC-AUC</th></tr></thead><tbody>
-<tr><td>0.00</td><td>0.1222</td><td>0.9467</td></tr>
-<tr><td>0.25</td><td>0.1550</td><td>0.9476</td></tr>
-<tr><td>0.50</td><td>0.1842</td><td>0.9458</td></tr>
-<tr><td>0.75</td><td>0.2437</td><td>0.9402</td></tr>
-<tr><td>1.00</td><td>0.4782</td><td>0.9351</td></tr></tbody></table></section>
-    <section><div class="sec">Held-out ranking</div><table class="tbl"><thead><tr><th>Model</th><th>Test AP</th><th>Test ROC-AUC</th></tr></thead><tbody>
-<tr><td>GMM</td><td>0.4833</td><td>0.9106</td></tr>
-<tr><td>AE</td><td>0.2453</td><td>0.9274</td></tr>
-<tr><td>Hybrid</td><td>0.4833</td><td>0.9106</td></tr></tbody></table>
-      <p class="body">The AE has higher ROC-AUC. GMM has higher average precision.</p>
-      <p class="body" style="font-size: 13.5px; color: var(--muted); margin-top: 4px;">*Note: Phase 2 reports scikit-learn non-interpolated Average Precision (AP = 0.4833); Phase 1 evaluated trapezoidal PR-AUC (0.4736).*</p>
-    </section>
+    <div class="p2g" style="grid-template-columns: 1.6fr 1fr; flex:1;">
+      <div class="panel">
+        <h3>Validation AP vs GMM weight α <small>Blend = α · GMM + (1 − α) · AE, each model z-scored on validation</small></h3>
+        <div class="cv" style="height:352px"><canvas id="c-alpha" role="img" aria-label="Validation average precision by GMM weight: 0.00 is 0.1222, 0.25 is 0.1550, 0.50 is 0.1842, 0.75 is 0.2437, 1.00 is 0.4782"></canvas></div>
+      </div>
+      <div class="panel tint">
+        <h3>Held-out test comparison <small>56,962 transactions · 75 frauds · bars on a 0–1 scale</small></h3>
+        <div class="mgrp">
+          <div class="mh">Test average precision</div>
+          <div class="mb win"><span class="mn">GMM</span><span class="mt"><i class="c-gmm" style="width:48.33%"></i></span><b>0.4833</b></div>
+          <div class="mb"><span class="mn">AE</span><span class="mt"><i class="c-ae" style="width:24.53%"></i></span><b>0.2453</b></div>
+          <div class="mb"><span class="mn">Hybrid</span><span class="mt"><i class="c-hyb" style="width:48.33%"></i></span><b>0.4833</b></div>
+        </div>
+        <div class="mgrp" style="margin-top:8px">
+          <div class="mh">Test ROC-AUC</div>
+          <div class="mb"><span class="mn">GMM</span><span class="mt"><i class="c-gmm" style="width:91.06%"></i></span><b>0.9106</b></div>
+          <div class="mb win"><span class="mn">AE</span><span class="mt"><i class="c-ae" style="width:92.74%"></i></span><b>0.9274</b></div>
+          <div class="mb"><span class="mn">Hybrid</span><span class="mt"><i class="c-hyb" style="width:91.06%"></i></span><b>0.9106</b></div>
+        </div>
+        <p class="cap" style="margin-top:auto"><b style="color:var(--green)">Green</b> = higher of GMM vs AE on that metric.</p>
+      </div>
+    </div>
+    <div class="p2g" style="grid-template-columns: 1.15fr 1fr;">
+      <div class="note blue"><strong>What this means</strong>The AE has the higher ROC-AUC; the GMM has the higher AP. Validation AP peaks at α = 1.00, so the selected hybrid <b>reproduces the GMM ranking</b>. Blending showed no gain here.</div>
+      <div class="note amber"><strong>Two different metrics</strong>Phase 1 reported trapezoidal PR-AUC (GMM 0.4736). Phase 2 reports non-interpolated average precision (GMM 0.4833). Different calculations, not a change in the model.</div>
+    </div>
   </div>
-  <div class="note blue">Fit score z-scaling on validation and select α by validation AP. At α = 1.00 the hybrid reproduces the pure GMM ranking and triage decisions.</div>
-</div>
   <footer class="sf"><span>Card Fraud Triage · Team T110</span><span>Notebook 3 · Validation selection and held-out ranking</span></footer>
 </article>
 
+<!-- =============================== 18 =============================== -->
 <article class="slide phase2" id="s18">
-  <header class="sh"><span class="sn">18</span><h2>Held-out precision–recall and ROC</h2></header>
-  <div class="sb">
-  <img class="analysis" src="figures/test-curves.png" alt="Precision-recall and ROC curves for GMM, AE and the selected hybrid">
-  <p class="body">The dotted hybrid curve overlaps GMM. The PR reference is 75 frauds in 56,962 transactions (0.132%).</p>
-</div>
+  <header class="sh"><span class="sn">18</span><h2>Held-out precision–recall and ROC</h2><span class="ssub">Notebook 3 · generated figure, unmodified</span></header>
+  <div class="sb s18">
+    <img class="curves" src="figures/test-curves.png" alt="Precision-recall and ROC curves on the held-out test set for GMM, AE and the selected hybrid. The hybrid curve lies directly over the GMM curve.">
+    <div class="facts">
+      <div class="fact"><b>Test set:</b> 56,962 transactions, 75 frauds (≈&nbsp;0.132%), the PR baseline.</div>
+      <div class="fact"><b>Hybrid overlaps GMM</b> because the selected α is 1.00.</div>
+      <div class="fact"><b>PR:</b> GMM leads (AP 0.4833 vs 0.2453). <b>ROC:</b> AE is higher (0.9274 vs 0.9106).</div>
+    </div>
+  </div>
   <footer class="sf"><span>Card Fraud Triage · Team T110</span><span>Notebook 3 · Held-out curves</span></footer>
 </article>
 
+<!-- =============================== 19 =============================== -->
 <article class="slide phase2" id="s19">
-  <header class="sh"><span class="sn">19</span><h2>Test triage at validation FPR budgets</h2></header>
+  <header class="sh"><span class="sn">19</span><h2>Test triage at validation FPR budgets</h2><span class="ssub">Cutoffs fixed on legitimate validation rows</span></header>
   <div class="sb">
-  <p class="body">Cutoffs are fixed using legitimate validation rows. Test FPR is measured against 56,887 legitimate test rows.</p>
-  <table class="tbl"><thead><tr><th>Model</th><th>Val FPR budget</th><th>Test TP</th><th>Test FP</th><th>Test FPR</th><th>Recall</th><th>Precision</th></tr></thead><tbody>
-<tr><td>GMM</td><td>0.10%</td><td>57</td><td>35</td><td>0.0615%</td><td>76.00%</td><td>61.96%</td></tr>
-<tr><td>GMM</td><td>0.50%</td><td>59</td><td>192</td><td>0.3375%</td><td>78.67%</td><td>23.51%</td></tr>
-<tr><td>GMM</td><td>1.00%</td><td>59</td><td>346</td><td>0.6082%</td><td>78.67%</td><td>14.57%</td></tr>
-<tr><td>AE</td><td>0.10%</td><td>22</td><td>30</td><td>0.0527%</td><td>29.33%</td><td>42.31%</td></tr>
-<tr><td>AE</td><td>0.50%</td><td>53</td><td>141</td><td>0.2479%</td><td>70.67%</td><td>27.32%</td></tr>
-<tr><td>AE</td><td>1.00%</td><td>55</td><td>346</td><td>0.6082%</td><td>73.33%</td><td>13.72%</td></tr>
-<tr><td>Hybrid</td><td>0.10%</td><td>57</td><td>35</td><td>0.0615%</td><td>76.00%</td><td>61.96%</td></tr>
-<tr><td>Hybrid</td><td>0.50%</td><td>59</td><td>192</td><td>0.3375%</td><td>78.67%</td><td>23.51%</td></tr>
-<tr><td>Hybrid</td><td>1.00%</td><td>59</td><td>346</td><td>0.6082%</td><td>78.67%</td><td>14.57%</td></tr></tbody></table>
-  <p class="body">At the tightest budget GMM catches 57 frauds versus 22 for AE. At the 0.50% budget, AE has higher precision and lower recall.</p>
-</div>
+    <div class="hero">
+      <div class="hn"><b style="color:var(--gmm)">57</b><span>GMM frauds caught</span></div>
+      <span class="vs">vs</span>
+      <div class="hn"><b style="color:var(--ae)">22</b><span>AE frauds caught</span></div>
+      <p>at the tightest budget (0.10% validation FPR), out of 75 test frauds.</p>
+    </div>
+    <div class="lg" style="justify-content:flex-end;margin-bottom:-4px"><span><i class="c-gmm"></i>GMM</span><span><i class="c-ae"></i>Autoencoder</span><span style="font-weight:600">Selected hybrid is identical to GMM, so it is not repeated</span></div>
+    <div class="p2g" style="grid-template-columns: 1fr 1fr; gap: 18px;">
+      <div class="panel">
+        <h3>Recall <small>Share of the 75 test frauds caught</small></h3>
+        <div class="cv" style="height:236px"><canvas id="c-recall" role="img" aria-label="Recall at validation FPR budgets 0.10, 0.50, 1.00 percent. GMM 76.00, 78.67, 78.67. AE 29.33, 70.67, 73.33."></canvas></div>
+      </div>
+      <div class="panel">
+        <h3>Precision <small>Share of alerts that are fraud</small></h3>
+        <div class="cv" style="height:236px"><canvas id="c-prec" role="img" aria-label="Precision at validation FPR budgets 0.10, 0.50, 1.00 percent. GMM 61.96, 23.51, 14.57. AE 42.31, 27.32, 13.72."></canvas></div>
+      </div>
+    </div>
+    <div class="p2g" style="grid-template-columns: repeat(3, 1fr); gap: 14px;">
+      <div class="bud"><h4>0.10% budget</h4>
+        <div><i class="c-gmm"></i><b>GMM</b> 57 TP · 35 FP · test FPR 0.0615%</div>
+        <div><i class="c-ae"></i><b>AE</b> 22 TP · 30 FP · test FPR 0.0527%</div></div>
+      <div class="bud"><h4>0.50% budget</h4>
+        <div><i class="c-gmm"></i><b>GMM</b> 59 TP · 192 FP · test FPR 0.3375%</div>
+        <div><i class="c-ae"></i><b>AE</b> 53 TP · 141 FP · test FPR 0.2479%</div></div>
+      <div class="bud"><h4>1.00% budget</h4>
+        <div><i class="c-gmm"></i><b>GMM</b> 59 TP · 346 FP · test FPR 0.6082%</div>
+        <div><i class="c-ae"></i><b>AE</b> 55 TP · 346 FP · test FPR 0.6082%</div></div>
+    </div>
+    <p class="cap">TP = frauds caught, FP = false alarms. Test FPR is measured against the 56,887 legitimate test rows. At the 0.50% budget the AE has the higher precision (27.32% vs 23.51%) but lower recall.</p>
+  </div>
   <footer class="sf"><span>Card Fraud Triage · Team T110</span><span>Notebook 3 · Locked cutoffs and realized FPR</span></footer>
 </article>
 
+<!-- =============================== 20 =============================== -->
 <article class="slide phase2" id="s20">
-  <header class="sh"><span class="sn">20</span><h2>Review queues and fraud overlap</h2></header>
+  <header class="sh"><span class="sn">20</span><h2>Review queues and fraud overlap</h2><span class="ssub">Notebook 3 · held-out test, 75 frauds</span></header>
   <div class="sb">
-  <div class="sec">Precision / recall at fixed analyst capacity</div>
-  <table class="tbl"><thead><tr><th>Queue size</th><th>GMM</th><th>AE</th><th>Hybrid</th></tr></thead><tbody>
-<tr><td>50</td><td>58.0% / 38.7%</td><td>40.0% / 26.7%</td><td>58.0% / 38.7%</td></tr>
-<tr><td>100</td><td>57.0% / 76.0%</td><td>35.0% / 46.7%</td><td>57.0% / 76.0%</td></tr>
-<tr><td>200</td><td>29.0% / 77.3%</td><td>26.5% / 70.7%</td><td>29.0% / 77.3%</td></tr>
-<tr><td>500</td><td>11.8% / 78.7%</td><td>11.8% / 78.7%</td><td>11.8% / 78.7%</td></tr></tbody></table>
-  <div class="sec">Fraud overlap across 75 cases</div>
-  <table class="tbl"><thead><tr><th>Rule</th><th>Both</th><th>GMM only</th><th>AE only</th><th>Missed</th></tr></thead><tbody>
-<tr><td>0.10% val FPR</td><td>22</td><td>35</td><td>0</td><td>18</td></tr>
-<tr><td>Top 100</td><td>35</td><td>22</td><td>0</td><td>18</td></tr></tbody></table>
-  <p class="body">Both detectors missed the same 18 frauds under either rule. Shared misses had less negative median V14 and V12, and higher median V17, than the GMM-only hits.</p>
-</div>
+    <div class="p2g" style="grid-template-columns: 1.12fr 1fr; flex:1;">
+      <div class="panel">
+        <div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px">
+          <h3>Fixed analyst queues <small>Top-K by score · same capacity for both models</small></h3>
+          <div class="lg" style="gap:14px"><span><i class="c-gmm"></i>GMM</span><span><i class="c-ae"></i>AE</span></div>
+        </div>
+        <div class="sec" style="font-size:12px;border-left-width:3px">Recall@K · share of the 75 frauds found</div>
+        <div class="cv" style="height:178px"><canvas id="c-qrec" role="img" aria-label="Recall at top K. GMM 38.7, 76.0, 77.3, 78.7. AE 26.7, 46.7, 70.7, 78.7."></canvas></div>
+        <div class="sec" style="font-size:12px;border-left-width:3px">Precision@K · share of the queue that is fraud</div>
+        <div class="cv" style="height:178px"><canvas id="c-qprec" role="img" aria-label="Precision at top K. GMM 58.0, 57.0, 29.0, 11.8. AE 40.0, 35.0, 26.5, 11.8."></canvas></div>
+      </div>
+      <div class="panel">
+        <h3>Fraud overlap at the 0.10% validation-FPR rule <small>Circle areas proportional to counts flagged</small></h3>
+        <div class="euler"><svg class="euler-svg" viewBox="0 0 470 292" role="img" aria-label="Fraud overlap at the 0.10 percent validation FPR rule: both 22, GMM only 35, AE only 0, missed by both 18">
+<rect x="2" y="2" width="466" height="288" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+<text x="16" y="26" font-size="13.5" font-weight="800" letter-spacing="1" fill="#475569">75 TEST FRAUDS</text>
+<circle cx="125" cy="148" r="105.0" fill="#1b4f8c" fill-opacity="0.13" stroke="#1b4f8c" stroke-width="2.5"/>
+<circle cx="160.8" cy="148" r="65.2" fill="#a04b00" fill-opacity="0.22" stroke="#a04b00" stroke-width="2.5"/>
+<text x="57.8" y="150" text-anchor="middle" font-size="32" font-weight="800" fill="#1b4f8c">35</text>
+<text x="57.8" y="170" text-anchor="middle" font-size="13" font-weight="700" fill="#1b4f8c">GMM only</text>
+<text x="160.8" y="150" text-anchor="middle" font-size="32" font-weight="800" fill="#7c3a00">22</text>
+<text x="160.8" y="170" text-anchor="middle" font-size="13" font-weight="700" fill="#7c3a00">both</text>
+<text x="360" y="144" text-anchor="middle" font-size="34" font-weight="800" fill="#b91c1c">18</text>
+<text x="360" y="166" text-anchor="middle" font-size="14" font-weight="700" fill="#b91c1c">missed by both</text>
+<text x="360" y="230" text-anchor="middle" font-size="26" font-weight="800" fill="#a04b00">0</text>
+<text x="360" y="250" text-anchor="middle" font-size="14" font-weight="700" fill="#a04b00">AE only</text>
+<text x="125" y="275.0" text-anchor="middle" font-size="14" font-weight="700" fill="#1b4f8c">GMM flags 57</text>
+<line x1="209.2" y1="104.4" x2="262" y2="70" stroke="#a04b00" stroke-width="1.5"/>
+<circle cx="209.2" cy="104.4" r="3" fill="#a04b00"/>
+<text x="268" y="66" text-anchor="start" font-size="14" font-weight="700" fill="#a04b00">AE flags 22</text>
+</svg></div>
+        <p class="cap" style="font-size:13.5px"><b>Top-100 rule:</b> both 35 · GMM only 22 · AE only 0 · missed by both 18, the <b>same 18 frauds</b>. Every AE hit is also a GMM hit under both rules.</p>
+        <p class="cap" style="font-size:13px">Observed association only: the 18 shared misses have less negative median V14 and V12 and a higher median V17 than the GMM-only hits.</p>
+      </div>
+    </div>
+    <div class="fix"><b>Conclusion</b>The AE is a useful deep-learning comparison and representation analysis, but in this experiment it did not improve final triage ranking over the GMM.</div>
+  </div>
   <footer class="sf"><span>Card Fraud Triage · Team T110</span><span>Notebook 3 · Queue evaluation and disagreement audit</span></footer>
-</article></main>
+</article>
+
+</main>
 <script>
 const slides = Array.from(document.querySelectorAll('.slide'));
 let index = 0;
@@ -294,38 +599,208 @@ document.addEventListener('keydown', ({key}) => {
   if (key === 'ArrowLeft') go(-1);
   if (key === 'ArrowRight') go(1);
 });
+
 if (typeof Chart !== 'undefined') {
+  /* ---------- shared defaults ---------- */
+  const FONT = '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif';
   Chart.defaults.animation = false;
   Chart.defaults.maintainAspectRatio = false;
-  Chart.defaults.font.size = 15;
+  Chart.defaults.devicePixelRatio = Math.max(2, window.devicePixelRatio || 1);  // crisp in PDF print
+  Chart.defaults.font.family = FONT;
+  Chart.defaults.font.size = 14;
   Chart.defaults.color = '#334155';
-  const blue = '#2563eb', gold = '#a04b00';
-  new Chart('bottleneck', {
+  Chart.defaults.plugins.legend.display = false;   // legends are HTML so they match the slide design
+
+  const C = {
+    gmm: '#1b4f8c', ae: '#a04b00', sel: '#2563eb', alt: '#94a3b8', navy: '#0a192f',
+    prec: '#d97706', rec: '#15803d', fraud: '#b91c1c', legit: '#94a3b8', grid: '#e2e8f0', ink: '#0f172a',
+  };
+
+  /* Tiny value-label plugin (no external datalabels dependency).
+     options: fmt(value, datasetIndex, index) -> string | string[]; color(di, i); size */
+  Chart.register({
+    id: 'valueLabels',
+    afterDatasetsDraw(chart, _args, o) {
+      if (!o || !o.fmt) return;
+      const { ctx } = chart, horiz = chart.options.indexAxis === 'y', size = o.size || 14, lh = size + 2;
+      ctx.save();
+      ctx.font = `800 ${size}px ${FONT}`;
+      chart.data.datasets.forEach((ds, di) => {
+        chart.getDatasetMeta(di).data.forEach((el, i) => {
+          const lines = [].concat(o.fmt(ds.data[i], di, i));
+          const pos = (o.pos && o.pos(di, i)) || (horiz ? 'right' : 'top');
+          const rad = (el.options && el.options.radius) || 0;
+          ctx.fillStyle = (o.color && o.color(di, i)) || C.ink;
+          lines.forEach((t, k) => {
+            if (pos === 'right') { ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText(t, el.x + 8, el.y); }
+            else if (pos === 'left') {
+              ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+              ctx.fillText(t, el.x - rad - 10, el.y + (k - (lines.length - 1) / 2) * lh);
+            } else if (pos === 'below') {
+              ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+              ctx.fillText(t, el.x, el.y + rad + 6 + k * lh);
+            } else {
+              ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
+              ctx.fillText(t, el.x, el.y - rad - 6 - (lines.length - 1 - k) * lh);
+            }
+          });
+        });
+      });
+      ctx.restore();
+    },
+  });
+
+  const axisTitle = (text) => ({ display: true, text, font: { size: 14, weight: '700' }, color: '#475569' });
+  const yScale = (max, step, title, fmt) => ({
+    min: 0, max, ticks: { stepSize: step, font: { size: 13 }, callback: fmt }, grid: { color: C.grid },
+    border: { display: false }, title: title ? axisTitle(title) : { display: false },
+  });
+  const xScale = (title) => ({
+    grid: { display: false }, ticks: { font: { size: 14, weight: '700' }, color: C.ink },
+    title: title ? axisTitle(title) : { display: false },
+  });
+  const pct = (v) => v + '%';
+
+  /* ---------- Slide 14: bottleneck sweep (Notebook 1, TABLE 2) ---------- */
+  const dims = ['4', '8', '12', '16'];
+  const selColors = [C.alt, C.alt, C.sel, C.alt];
+  new Chart('c-mse', {
+    type: 'bar',
+    data: { labels: dims, datasets: [{ data: [0.7418, 0.5929, 0.4860, 0.5121], backgroundColor: selColors, borderRadius: 5, maxBarThickness: 54 }] },
+    options: {
+      layout: { padding: { top: 38 } },
+      scales: { x: xScale('Latent dimension'), y: yScale(0.9, 0.3, 'Mean squared error', (v) => v.toFixed(1)) },
+      plugins: { valueLabels: { fmt: (v, d, i) => (i === 2 ? ['selected', v.toFixed(4)] : v.toFixed(4)), size: 14, color: (d, i) => (i === 2 ? C.sel : C.ink) } },
+    },
+  });
+  new Chart('c-ap', {
+    type: 'bar',
+    data: { labels: dims, datasets: [{ data: [0.0478, 0.0683, 0.1222, 0.0785], backgroundColor: selColors, borderRadius: 5, maxBarThickness: 54 }] },
+    options: {
+      layout: { padding: { top: 38 } },
+      scales: { x: xScale('Latent dimension'), y: yScale(0.15, 0.05, 'Average precision', (v) => v.toFixed(2)) },
+      plugins: { valueLabels: { fmt: (v, d, i) => (i === 2 ? ['selected', v.toFixed(4)] : v.toFixed(4)), size: 14, color: (d, i) => (i === 2 ? C.sel : C.ink) } },
+    },
+  });
+  new Chart('c-dae', {
+    type: 'bar',
+    data: {
+      labels: ['8D', '12D'],
+      datasets: [
+        { label: 'Standard', data: [0.0683, 0.1222], backgroundColor: [C.sel, C.sel], borderRadius: 5, maxBarThickness: 46 },
+        { label: 'Denoising σ = 0.05', data: [0.0616, 0.0846], backgroundColor: [C.alt, C.alt], borderRadius: 5, maxBarThickness: 46 },
+      ],
+    },
+    options: {
+      layout: { padding: { top: 38 } },
+      scales: { x: xScale('Latent dimension'), y: yScale(0.15, 0.05, 'Average precision', (v) => v.toFixed(2)) },
+      plugins: { valueLabels: { fmt: (v) => v.toFixed(4), size: 13, color: (d) => (d === 0 ? C.sel : '#475569') } },
+    },
+  });
+
+  /* ---------- Slide 15: feature-level reconstruction error (Notebook 1, TABLE 3) ---------- */
+  new Chart('c-feat', {
+    type: 'bar',
+    data: {
+      labels: ['V14', 'V17', 'V12'],
+      datasets: [
+        { label: 'Test fraud', data: [38.9999, 34.2506, 16.5218], backgroundColor: C.fraud, borderRadius: 4, barPercentage: 0.82, categoryPercentage: 0.78 },
+        { label: 'Test legitimate', data: [0.3164, 0.2494, 0.2763], backgroundColor: C.legit, borderRadius: 4, barPercentage: 0.82, categoryPercentage: 0.78 },
+      ],
+    },
+    options: {
+      indexAxis: 'y',
+      layout: { padding: { right: 10 } },
+      scales: {
+        x: { min: 0, max: 50, ticks: { stepSize: 10, font: { size: 13 } }, grid: { color: C.grid }, border: { display: false },
+             title: axisTitle('Mean squared reconstruction error (standardized scale)') },
+        y: { grid: { display: false }, ticks: { font: { size: 18, weight: '800' }, color: C.navy } },
+      },
+      plugins: { valueLabels: { size: 15, fmt: (v, d) => (d === 0 ? v.toFixed(2) : v.toFixed(4)), color: (d) => (d === 0 ? C.fraud : '#475569') } },
+    },
+  });
+
+  /* ---------- Slide 16: pseudo-label audit (Notebook 2, TABLE 3) ---------- */
+  new Chart('c-pseudo', {
+    type: 'bar',
+    data: {
+      labels: [['GMM', '120 alerts · 57 frauds'], ['AE', '88 alerts · 34 frauds'], ['Both flagged', '72 alerts · 34 frauds']],
+      datasets: [
+        { label: 'Precision', data: [47.50, 38.64, 47.22], backgroundColor: C.prec, borderRadius: 4, maxBarThickness: 52 },
+        { label: 'Recall', data: [76.00, 45.33, 45.33], backgroundColor: C.rec, borderRadius: 4, maxBarThickness: 52 },
+      ],
+    },
+    options: {
+      layout: { padding: { top: 20 } },
+      scales: {
+        x: { grid: { display: false }, ticks: { font: { size: 13, weight: '700' }, color: C.ink } },
+        y: yScale(100, 25, null, pct),
+      },
+      plugins: { valueLabels: { size: 13.5, fmt: (v) => v.toFixed(2) + '%', color: (d) => (d === 0 ? '#b45309' : '#166534') } },
+    },
+  });
+
+  /* ---------- Slide 17: validation AP vs alpha (Notebook 3, validation sweep) ---------- */
+  const apAlpha = [0.1222, 0.1550, 0.1842, 0.2437, 0.4782];
+  new Chart('c-alpha', {
     type: 'line',
     data: {
-      labels: [4, 8, 12, 16],
-      datasets: [
-        {label:'Legitimate validation MSE', data:[.7418,.5929,.4860,.5121], borderColor:blue, backgroundColor:blue, pointRadius:5},
-        {label:'Validation AP', data:[.0478,.0683,.1222,.0785], borderColor:gold, backgroundColor:gold, borderDash:[7,4], pointRadius:5, yAxisID:'ap'},
-      ],
+      labels: ['0.00', '0.25', '0.50', '0.75', '1.00'],
+      datasets: [{
+        data: apAlpha, borderColor: C.navy, borderWidth: 3.5, tension: 0, fill: false,
+        pointBackgroundColor: ['#fff', '#fff', '#fff', '#fff', C.sel], pointBorderColor: [C.navy, C.navy, C.navy, C.navy, '#1e3a8a'], pointBorderWidth: [3, 3, 3, 3, 4],
+        pointRadius: [7, 7, 7, 7, 14], pointHoverRadius: [8, 8, 8, 8, 15],
+      }],
     },
-    options: {scales: {
-      x:{title:{display:true,text:'Latent dimensions'}},
-      y:{min:.4,max:.8,title:{display:true,text:'Mean squared error'}},
-      ap:{position:'right',min:0,max:.16,title:{display:true,text:'Average precision'},grid:{drawOnChartArea:false}},
-    }},
-  });
-  new Chart('attribution', {
-    type:'bar',
-    data:{
-      labels:['V14','V17','V12','V10','V16','V3','V4','V7','V11','V9'],
-      datasets:[
-        {label:'Test fraud',data:[39.0,34.2506,16.5218,16.4190,15.4536,9.8601,7.2553,6.4272,5.6463,5.4359],backgroundColor:gold},
-        {label:'Test legitimate',data:[.3164,.2494,.2763,.2267,.3648,1.2007,.3461,.3577,.6946,.3259],backgroundColor:blue},
-      ],
+    options: {
+      layout: { padding: { top: 10, right: 18 } },
+      scales: {
+        x: { offset: true, grid: { color: C.grid }, ticks: { font: { size: 15, weight: '700' }, color: C.ink },
+             title: axisTitle('GMM weight α   (0 = AE only · 1 = GMM only)') },
+        y: yScale(0.6, 0.1, 'Validation average precision', (v) => v.toFixed(1)),
+      },
+      plugins: {
+        valueLabels: { size: 16, pos: (d, i) => (i === 4 ? 'left' : 'below'), fmt: (v, d, i) => (i === 4 ? ['Selected α = 1.00', v.toFixed(4)] : v.toFixed(4)), color: (d, i) => (i === 4 ? '#1d4ed8' : C.ink) },
+      },
     },
-    options:{scales:{y:{beginAtZero:true,title:{display:true,text:'Mean squared reconstruction error'}}}},
   });
+
+  /* ---------- Slide 19: triage at validation FPR budgets (Notebook 3, operating table) ---------- */
+  const budgets = ['0.10% budget', '0.50% budget', '1.00% budget'];
+  const grouped = (id, gmm, ae, fmtFn, max, step, ytitle) => new Chart(id, {
+    type: 'bar',
+    data: { labels: budgets, datasets: [
+      { label: 'GMM', data: gmm, backgroundColor: C.gmm, borderRadius: 4, maxBarThickness: 62 },
+      { label: 'Autoencoder', data: ae, backgroundColor: C.ae, borderRadius: 4, maxBarThickness: 62 },
+    ] },
+    options: {
+      layout: { padding: { top: 24 } },
+      scales: { x: xScale(null), y: yScale(max, step, ytitle, pct) },
+      plugins: { valueLabels: { size: 14, fmt: fmtFn, color: (d) => (d === 0 ? C.gmm : C.ae) } },
+    },
+  });
+  grouped('c-recall', [76.00, 78.67, 78.67], [29.33, 70.67, 73.33], (v) => v.toFixed(2) + '%', 100, 25, null);
+  grouped('c-prec', [61.96, 23.51, 14.57], [42.31, 27.32, 13.72], (v) => v.toFixed(2) + '%', 100, 25, null);
+
+  /* ---------- Slide 20: fixed analyst queues (Notebook 3, queues) ---------- */
+  const ks = ['Top 50', 'Top 100', 'Top 200', 'Top 500'];
+  const queue = (id, gmm, ae) => new Chart(id, {
+    type: 'bar',
+    data: { labels: ks, datasets: [
+      { label: 'GMM', data: gmm, backgroundColor: C.gmm, borderRadius: 3, maxBarThickness: 40 },
+      { label: 'AE', data: ae, backgroundColor: C.ae, borderRadius: 3, maxBarThickness: 40 },
+    ] },
+    options: {
+      layout: { padding: { top: 18 } },
+      scales: {
+        x: { grid: { display: false }, ticks: { font: { size: 13, weight: '700' }, color: C.ink } },
+        y: { min: 0, max: 100, ticks: { stepSize: 50, font: { size: 12 }, callback: pct }, grid: { color: C.grid }, border: { display: false } },
+      },
+      plugins: { valueLabels: { size: 12.5, fmt: (v) => v.toFixed(1) + '%', color: (d) => (d === 0 ? C.gmm : C.ae) } },
+    },
+  });
+  queue('c-qrec', [38.7, 76.0, 77.3, 78.7], [26.7, 46.7, 70.7, 78.7]);
+  queue('c-qprec', [58.0, 57.0, 29.0, 11.8], [40.0, 35.0, 26.5, 11.8]);
 }
 </script>
 </body>
