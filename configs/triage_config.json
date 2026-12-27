@@ -1,0 +1,74 @@
+{
+  "schema_version": "1.0.0",
+  "feature_cols": [
+    "V1",
+    "V2",
+    "V3",
+    "V4",
+    "V5",
+    "V6",
+    "V7",
+    "V8",
+    "V9",
+    "V10",
+    "V11",
+    "V12",
+    "V13",
+    "V14",
+    "V15",
+    "V16",
+    "V17",
+    "V18",
+    "V19",
+    "V20",
+    "V21",
+    "V22",
+    "V23",
+    "V24",
+    "V25",
+    "V26",
+    "V27",
+    "V28",
+    "Amount"
+  ],
+  "comparison_rule": "strict_gt",
+  "default_fpr_budget": "0.1",
+  "default_hybrid_alpha": 1.0,
+  "artifacts": {
+    "gmm_model": "models/best_gmm.joblib",
+    "gmm_scaler": "models/scaler.joblib",
+    "ae_onnx_model": "models/best_autoencoder.onnx",
+    "ae_scaler": "models/scaler_dedup.joblib"
+  },
+  "score_normalizer": {
+    "gmm_mean": -27.698832425065092,
+    "gmm_std": 144.8567499895171,
+    "ae_mean": 0.4913780601827518,
+    "ae_std": 1.1602417895269872
+  },
+  "thresholds": {
+    "gmm": {
+      "0.1": 114.749583,
+      "0.5": 68.723566,
+      "1.0": 60.692267
+    },
+    "autoencoder": {
+      "0.1": 9.78034,
+      "0.5": 3.057488,
+      "1.0": 2.016608
+    },
+    "hybrid_alpha_1": {
+      "0.1": 0.983374,
+      "0.5": 0.66564,
+      "1.0": 0.610197
+    }
+  },
+  "benchmark_reference": {
+    "test_rows": 56962,
+    "test_frauds": 75,
+    "gmm_test_ap": 0.4833,
+    "ae_test_ap": 0.2453,
+    "gmm_test_roc_auc": 0.9106,
+    "ae_test_roc_auc": 0.9274
+  }
+}
